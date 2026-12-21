@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Servis Takip & QR Sistemi</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -22,29 +20,38 @@
       --red: #ef4444;
       --radius: 16px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: linear-gradient(165deg, #070c18 0%, #0f172a 55%, #132347 100%); color: var(--text); min-height: 100vh; padding-bottom: 44px; }
+
     header { position: sticky; top: 0; z-index: 40; background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 14px; }
     .header-inner { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--blue), var(--cyan)); display: flex; align-items: center; justify-content: center; font-size: 20px; }
     .brand h1 { font-size: 16px; font-weight: 800; }
     .brand p { font-size: 11px; color: var(--muted); }
+
     nav { display: flex; flex-wrap: wrap; gap: 4px; background: var(--input); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
     nav button { border: none; background: transparent; color: var(--muted); padding: 8px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
     nav button.active { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; }
+
     main { max-width: 960px; margin: 0 auto; padding: 16px; }
     .hidden { display: none !important; }
+
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
     .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     h2 { font-size: 18px; font-weight: 800; }
     h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
     .muted { color: var(--muted); font-size: 12px; }
+
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
     .row { display: flex; gap: 8px; align-items: center; }
+
     input, select, textarea { width: 100%; background: var(--input); border: 1px solid var(--border); color: var(--text); padding: 11px 13px; border-radius: 12px; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
     textarea { min-height: 76px; resize: vertical; }
+
     .btn { border: none; border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-blue { background: linear-gradient(135deg, var(--blue), #1d4ed8); }
     .btn-green { background: linear-gradient(135deg, var(--green), #047857); }
@@ -53,37 +60,33 @@
     .btn-dark { background: #334155; }
     .btn-full { width: 100%; }
     .btn-sm { padding: 8px 11px; font-size: 12px; border-radius: 10px; }
+
     .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(59, 130, 246, 0.2); color: #7dd3fc; }
     .pill-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .pill-amber { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
     .pill-red { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
     .shuttle-card { background: linear-gradient(150deg, var(--card-2), var(--input)); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; display: flex; flex-direction: column; gap: 10px; }
     .shuttle-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .plate { font-family: monospace; font-size: 12px; background: var(--input); border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; }
     .count { font-size: 30px; font-weight: 800; color: var(--cyan); line-height: 1; text-align: right; }
+
     .status-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .status-btn { border: 1px solid var(--border); background: var(--input); color: var(--text); padding: 10px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .status-btn.active-ok { border-color: var(--green); background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .status-btn.active-mid { border-color: var(--amber); background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
     .status-btn.active-full { border-color: var(--red); background: rgba(239, 68, 68, 0.24); color: #fca5a5; }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid rgba(44, 62, 94, 0.6); text-align: left; }
     th { color: var(--muted); font-size: 12px; }
-    .scanner-box { background: #000; border-radius: 12px; overflow: hidden; margin: 10px 0; min-height: 8px; }
+
     .sub-nav { display: flex; flex-wrap: wrap; gap: 6px; }
     .sub-nav button { border: 1px solid var(--border); background: var(--input); color: var(--muted); padding: 8px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .sub-nav button.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
     #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 90; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
-    .modal-card { background: #fff; color: #0f172a; border-radius: 20px; padding: 22px; max-width: 340px; width: 100%; text-align: center; }
-    #print-area { border: 2px dashed #cbd5e1; border-radius: 14px; padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area { position: fixed; inset: 0; border: none; justify-content: center; background: #fff; color: #000; }
-      .no-print { display: none !important; }
-    }
   </style>
 </head>
 <body>
@@ -106,6 +109,7 @@
   </header>
 
   <main>
+    <!-- CANLI TAKİP -->
     <section id="view-live">
       <div class="card card-header">
         <div>
@@ -126,6 +130,7 @@
       </div>
     </section>
 
+    <!-- ŞOFÖR EKRANI -->
     <section id="view-driver" class="hidden">
       <div class="card" style="max-width:560px; margin:0 auto;">
         <h2>🚐 Servis Şoförü Paneli</h2>
@@ -152,25 +157,21 @@
       </div>
     </section>
 
+    <!-- ÇALIŞAN QR -->
     <section id="view-employee" class="hidden">
       <div class="card" style="max-width:480px; margin:0 auto;">
-        <h2>📷 Çalışan Servis QR Okutma</h2>
-        <p class="muted" style="margin-bottom:10px;">Servisteki QR kodu okutarak biniş kaydınızı bırakın.</p>
-        <input id="emp-name-input" type="text" placeholder="Adınız Soyadınız (İsteğe bağlı)" style="margin-bottom:10px;" />
-        <div id="emp-reader" class="scanner-box"></div>
-        <div class="row">
-          <button type="button" onclick="startScanner('emp')" id="btn-emp-start" class="btn btn-blue btn-full">Kamerayı Aç</button>
-          <button type="button" onclick="stopScanner('emp')" id="btn-emp-stop" class="btn btn-red btn-full hidden">Durdur</button>
-        </div>
-        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
-        <p class="muted" style="margin-bottom:6px; font-weight:700;">Kamera Olmadan Manuel Biniş:</p>
+        <h2>📷 Çalışan Biniş Kaydı</h2>
+        <p class="muted" style="margin-bottom:10px;">İsim ve servis seçerek hızlıca binişini sisteme işle.</p>
+        <input id="emp-name-input" type="text" placeholder="Adınız Soyadınız" style="margin-bottom:12px;" />
+        <p class="muted" style="margin-bottom:6px; font-weight:700;">Bindiğiniz Servis:</p>
         <div class="row">
           <select id="emp-manual-shuttle"></select>
-          <button type="button" onclick="manualEmployeeBoard()" class="btn btn-green">Bin</button>
+          <button type="button" onclick="manualEmployeeBoard()" class="btn btn-green">Kaydet</button>
         </div>
       </div>
     </section>
 
+    <!-- GÜVENLİK PANELİ -->
     <section id="view-guard" class="hidden">
       <div id="guard-login" class="card" style="max-width:360px; margin:24px auto; text-align:center;">
         <div style="font-size:40px; margin-bottom:8px;">🔐</div>
@@ -184,9 +185,7 @@
         <div class="card card-header" style="padding:12px;">
           <div class="sub-nav">
             <button type="button" onclick="switchGuardSub('requests')" id="gsub-requests" class="active">Ek Servis Talepleri</button>
-            <button type="button" onclick="switchGuardSub('scan')" id="gsub-scan">Personel QR Okut</button>
-            <button type="button" onclick="switchGuardSub('shuttles')" id="gsub-shuttles">Servis & Vardiya</button>
-            <button type="button" onclick="switchGuardSub('staff')" id="gsub-staff">Personel Kartı</button>
+            <button type="button" onclick="switchGuardSub('shuttles')" id="gsub-shuttles">Servisler</button>
             <button type="button" onclick="switchGuardSub('settings')" id="gsub-settings">Ayarlar</button>
           </div>
           <button type="button" onclick="logoutGuard()" class="btn btn-red btn-sm">Çıkış</button>
@@ -195,22 +194,6 @@
         <div id="gview-requests" class="card">
           <h3>🚨 Şoför Ek Servis Talepleri</h3>
           <div id="guard-requests-list" class="grid-2"></div>
-        </div>
-
-        <div id="gview-scan" class="card hidden" style="max-width:480px; margin:0 auto;">
-          <h3>Telefonsuz Personel QR Okutma</h3>
-          <label class="muted" style="display:block; margin-bottom:6px; font-weight:700;">1. Geldiği Servis</label>
-          <select id="guard-scan-shuttle" style="margin-bottom:10px;"></select>
-          <div id="guard-reader" class="scanner-box"></div>
-          <div class="row">
-            <button type="button" onclick="startScanner('guard')" id="btn-guard-start" class="btn btn-blue btn-full">Personel QR Okut</button>
-            <button type="button" onclick="stopScanner('guard')" id="btn-guard-stop" class="btn btn-red btn-full hidden">Durdur</button>
-          </div>
-          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
-          <div class="row">
-            <input id="guard-manual-staff" type="text" placeholder="Ad Soyad / Sicil No" />
-            <button type="button" onclick="manualGuardBoard()" class="btn btn-green">Ekle</button>
-          </div>
         </div>
 
         <div id="gview-shuttles" class="hidden">
@@ -232,18 +215,6 @@
           <div id="guard-shuttles-list" class="grid-3"></div>
         </div>
 
-        <div id="gview-staff" class="hidden">
-          <div class="card">
-            <h3>🪪 Personel QR Kartı Oluştur</h3>
-            <div class="grid-2" style="margin-bottom:10px;">
-              <input id="staff-fullname" type="text" placeholder="Adı Soyadı" />
-              <input id="staff-id" type="text" placeholder="Sicil / Kart No" />
-            </div>
-            <button type="button" onclick="createStaffQR()" class="btn btn-green btn-full">QR Kart Oluştur</button>
-          </div>
-          <div id="staff-qr-list" class="grid-3"></div>
-        </div>
-
         <div id="gview-settings" class="hidden card" style="max-width:440px;">
           <h3>🔑 Güvenlik Şifresi</h3>
           <div class="row" style="margin-bottom:14px;">
@@ -258,23 +229,8 @@
 
   <div id="toast" class="hidden"></div>
 
-  <div id="print-modal" class="modal-bg hidden">
-    <div class="modal-card">
-      <div id="print-area">
-        <div id="print-badge" style="font-size:11px; font-weight:800; color:#2563eb;"></div>
-        <h3 id="print-title" style="font-size:18px; margin:0;"></h3>
-        <p id="print-sub" style="font-size:12px; color:#475569;"></p>
-        <div id="print-qr-box"></div>
-      </div>
-      <div class="row no-print">
-        <button type="button" onclick="window.print()" class="btn btn-blue btn-full">Yazdır</button>
-        <button type="button" onclick="closePrintModal()" class="btn btn-dark btn-full">Kapat</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'servis_takip_v4';
+    const STORAGE_KEY = 'servis_takip_pure';
     const defaultData = {
       password: '1234',
       shifts: ['08:00 - 16:00', '16:00 - 00:00', '00:00 - 08:00'],
@@ -282,13 +238,11 @@
         { id: 'S1', name: '1 Nolu Servis', plate: '33 P 168', shift: '08:00 - 16:00', occupancy: 'Müsait' },
         { id: 'S2', name: '2 Nolu Servis', plate: '38 P 402', shift: '08:00 - 16:00', occupancy: 'Müsait' }
       ],
-      staff: [{ id: 'P101', name: 'Örnek Personel', code: '101' }],
       logs: [],
       requests: []
     };
 
     let state = loadState();
-    let activeScanner = null;
 
     function cloneDefault() {
       return JSON.parse(JSON.stringify(defaultData));
@@ -318,7 +272,6 @@
     }
 
     function switchTab(tab) {
-      stopScanner();
       ['live', 'driver', 'employee', 'guard'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('tab-' + t).classList.toggle('active', t === tab);
@@ -329,17 +282,113 @@
     }
 
     function switchGuardSub(sub) {
-      stopScanner('guard');
-      ['requests', 'scan', 'shuttles', 'staff', 'settings'].forEach(s => {
+      ['requests', 'shuttles', 'settings'].forEach(s => {
         document.getElementById('gview-' + s).classList.toggle('hidden', s !== sub);
         document.getElementById('gsub-' + s).classList.toggle('active', s === sub);
       });
       populateDropdowns();
       if (sub === 'requests') renderRequests();
       if (sub === 'shuttles') renderGuardShuttles();
-      if (sub === 'staff') renderStaffList();
     }
 
     function loginGuard() {
       if (document.getElementById('guard-pass-input').value.trim() === state.password) {
-        document.getElementById('guard-logi
+        document.getElementById('guard-login').classList.add('hidden');
+        document.getElementById('guard-panel').classList.remove('hidden');
+        document.getElementById('guard-pass-input').value = '';
+        populateDropdowns();
+        renderRequests();
+        renderGuardShuttles();
+        showToast('Güvenlik paneli açıldı.');
+      } else {
+        showToast('Hatalı şifre!', true);
+      }
+    }
+
+    function logoutGuard() {
+      document.getElementById('guard-login').classList.remove('hidden');
+      document.getElementById('guard-panel').classList.add('hidden');
+    }
+
+    function changePassword() {
+      const p = document.getElementById('new-guard-pass').value.trim();
+      if (p.length < 3) return showToast('En az 3 karakter girin.', true);
+      state.password = p;
+      saveState();
+      document.getElementById('new-guard-pass').value = '';
+      showToast('Şifre güncellendi.');
+    }
+
+    function resetLogs() {
+      state.logs = [];
+      saveState();
+      renderLive();
+      showToast('Biniş kayıtları sıfırlandı.');
+    }
+
+    function populateDropdowns() {
+      const lf = document.getElementById('live-shift-filter');
+      const prev = lf.value || 'ALL';
+      lf.innerHTML = '<option value="ALL">Tüm Vardiyalar</option>' + state.shifts.map(s => `<option value="${s}">${s}</option>`).join('');
+      if ([...lf.options].some(o => o.value === prev)) lf.value = prev;
+
+      const ns = document.getElementById('new-shuttle-shift');
+      if (ns) ns.innerHTML = state.shifts.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      const opts = state.shuttles.map(s => `<option value="${s.id}">${s.name} - ${s.plate}</option>`).join('');
+      ['driver-shuttle-select', 'emp-manual-shuttle'].forEach(id => {
+        const el = document.getElementById(id);
+        const cur = el.value;
+        el.innerHTML = opts;
+        if (cur && [...el.options].some(o => o.value === cur)) el.value = cur;
+      });
+    }
+
+    function occPill(occ) {
+      if (occ === 'Servis Doldu') return '<span class="pill pill-red">🔴 Servis Doldu</span>';
+      if (occ === 'Az Yer Kaldı') return '<span class="pill pill-amber">🟡 Az Yer Kaldı</span>';
+      return '<span class="pill pill-green">🟢 Yer Var</span>';
+    }
+
+    function syncDriverUI() {
+      const s = state.shuttles.find(x => x.id === document.getElementById('driver-shuttle-select').value);
+      const occ = s?.occupancy || 'Müsait';
+      ['Müsait', 'Az Yer Kaldı', 'Servis Doldu'].forEach(k => {
+        const btn = document.getElementById('occ-' + k);
+        btn.className = 'status-btn';
+        if (k === occ) btn.classList.add(k === 'Servis Doldu' ? 'active-full' : k === 'Az Yer Kaldı' ? 'active-mid' : 'active-ok');
+      });
+    }
+
+    function setDriverOccupancy(occ) {
+      const s = state.shuttles.find(x => x.id === document.getElementById('driver-shuttle-select').value);
+      if (!s) return;
+      s.occupancy = occ;
+      saveState();
+      syncDriverUI();
+      renderLive();
+      showToast(`${s.name}: ${occ}`);
+    }
+
+    function submitExtraRequest() {
+      const s = state.shuttles.find(x => x.id === document.getElementById('driver-shuttle-select').value);
+      const count = document.getElementById('req-count').value.trim();
+      const stop = document.getElementById('req-stop').value.trim();
+      const note = document.getElementById('req-note').value.trim();
+      if (!s || !count) return showToast('Servis ve kişi sayısı girin.', true);
+      state.requests.unshift({
+        id: 'R' + Date.now().toString().slice(-5),
+        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+        shuttleId: s.id, shuttleName: s.name, plate: s.plate,
+        count, stop: stop || 'Belirtilmedi', note: note || 'Ek servis talebi', status: 'Bekliyor'
+      });
+      saveState();
+      document.getElementById('req-count').value = '';
+      document.getElementById('req-stop').value = '';
+      document.getElementById('req-note').value = '';
+      renderRequests();
+      renderLive();
+      showToast('Ek servis talebi gönderildi.');
+    }
+
+    funct
